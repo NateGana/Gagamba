@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Little Surprise 🎁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ===== COLORS (edit here) ===== */
+:root{
+  --midnight:#100A25; --violet:#1B103A; --purple:#7058C8; --lavender:#C9A7FF;
+  --pink:#FF8FCB; --white:#fff; --spider:#17131D;
+  --head:'Fredoka',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--midnight);color:#f3eaff;font-family:var(--body)}
+body{background:radial-gradient(ellipse at 50% 70%,#2c1a5c 0%,var(--violet) 40%,var(--midnight) 85%)}
+button,a{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--pink);outline-offset:4px}
+#fx{position:fixed;inset:0;width:100%;height:100%}
+
+/* ===== SCREENS ===== */
+.screen{position:fixed;inset:0;display:flex;overflow-y:auto;z-index:2;opacity:0;visibility:hidden;transform:scale(.96);
+  transition:opacity .8s ease,transform .8s ease,visibility 0s .8s}
+.screen.active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.inner{margin:auto;padding:28px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:720px}
+h1{font-family:var(--head);font-weight:700;line-height:1.1}
+.lead{font-family:var(--head);font-weight:500;font-size:clamp(1.25rem,4.4vw,1.9rem);color:var(--lavender);margin-bottom:6px}
+.hint{font-size:clamp(1rem,3.4vw,1.2rem);margin-bottom:26px;animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-block;text-decoration:none;border:0;border-radius:999px;padding:16px 34px;font-weight:600;font-size:clamp(1rem,3vw,1.15rem);
+  color:#2a0f3f;background:linear-gradient(135deg,#ffd0ea,var(--pink) 55%,var(--lavender));
+  box-shadow:0 0 24px rgba(255,143,203,.55),0 0 60px rgba(112,88,200,.4);transition:transform .3s cubic-bezier(.2,.9,.3,1.4),box-shadow .3s}
+.btn:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 0 36px rgba(255,143,203,.85),0 0 90px rgba(201,167,255,.5)}
+.btn.ghost{background:rgba(201,167,255,.12);color:var(--lavender);box-shadow:none;border:1px solid rgba(201,167,255,.35);padding:11px 22px;font-size:.95rem}
+.btn.ghost:hover{background:rgba(201,167,255,.25);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+
+/* ===== GIFT BOX (pure CSS, pseudo-3D shading) ===== */
+.giftwrap{position:relative;margin:18px 0 38px}
+.gift{position:relative;width:240px;height:250px;cursor:pointer;animation:float 4.2s ease-in-out infinite;transition:transform .4s;-webkit-tap-highlight-color:transparent}
+.gift:hover{transform:scale(1.06)}
+.gift:hover .lid{transform:translateY(-10px) rotate(-1.5deg)}
+.gift.shake{animation:shake .55s ease-in-out}
+@keyframes float{50%{translate:0 -12px}}
+@keyframes shake{0%,100%{transform:none}15%{transform:translate(-8px,2px) rotate(-4deg)}35%{transform:translate(8px,-2px) rotate(4deg)}55%{transform:translate(-6px,2px) rotate(-3deg)}75%{transform:translate(6px,0) rotate(3deg)}}
+.glow{position:absolute;inset:-70px;background:radial-gradient(circle,rgba(255,143,203,.42),rgba(112,88,200,.25) 45%,transparent 70%);animation:pulse 3s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.75}}
+.body,.lid{position:absolute}
+.body{left:20px;bottom:0;width:200px;height:132px;border-radius:8px 8px 12px 12px;z-index:1;
+  background:linear-gradient(105deg,#a98bff,var(--purple) 50%,#46318c);
+  box-shadow:inset -34px 0 38px rgba(10,4,30,.38),inset 10px 0 18px rgba(255,255,255,.18),0 26px 40px rgba(0,0,0,.5)}
+.lid{left:8px;bottom:116px;width:224px;height:52px;z-index:3;border-radius:10px;
+  background:linear-gradient(105deg,#bba2ff,#8265e0 55%,#5a43aa);
+  box-shadow:inset -34px 0 34px rgba(10,4,30,.3),inset 0 3px 6px rgba(255,255,255,.35),0 8px 18px rgba(0,0,0,.4);
+  transition:transform .75s cubic-bezier(.2,1.5,.35,1),opacity .6s .45s}
+.gift.open .lid{transform:translate(80px,-230px) rotate(32deg);opacity:0}
+.rib{position:absolute;left:50%;top:0;bottom:0;width:38px;margin-left:-19px;background:linear-gradient(90deg,#ff6fb8,var(--pink) 45%,#ffc2e4 55%,#ff6fb8)}
+.mouth{position:absolute;left:30px;bottom:118px;width:180px;height:30px;border-radius:50%;z-index:2;background:radial-gradient(ellipse,#000,#0a0516);transition:box-shadow .5s}
+.gift.open .mouth{box-shadow:0 0 36px 8px rgba(255,143,203,.55)}
+.bow{position:absolute;left:50%;top:-34px;width:0;height:0;animation:sway 3.4s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(2.5deg) translateY(-2px)}}
+.bow i{position:absolute;display:block}
+.loop{width:64px;height:44px;border:11px solid var(--pink);border-radius:50%;top:-18px;box-shadow:inset 0 0 9px rgba(120,20,80,.55),0 4px 8px rgba(0,0,0,.3)}
+.loop.l{left:-70px;transform:rotate(-22deg)} .loop.r{left:6px;transform:rotate(22deg)}
+.knot{width:30px;height:28px;left:-15px;top:-6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd0ea,var(--pink) 55%,#d3589b)}
+.tail{width:16px;height:42px;top:8px;background:linear-gradient(#FF8FCB,#d3589b);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.tail.l{left:-24px;transform:rotate(18deg)} .tail.r{left:8px;transform:rotate(-18deg)}
+.twinkle{position:absolute;color:#ffe9f6;text-shadow:0 0 10px var(--pink);animation:tw 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.2) rotate(20deg)}}
+
+/* ===== SPIDERS ===== */
+#spiders{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;transition:opacity .5s}
+#spiders.fade{opacity:0}
+.spider{position:absolute;left:0;top:0;will-change:transform}
+.turn{width:100%;height:100%}
+.turn svg{width:100%;height:100%;overflow:visible}
+.leg{animation:step var(--dur,.3s) ease-in-out infinite alternate;animation-delay:calc(var(--dur,.3s) * var(--p,0))}
+@keyframes step{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+.thread{position:absolute;top:0;width:1.5px;background:rgba(225,215,255,.6)}
+#flash{position:fixed;inset:0;z-index:30;pointer-events:none;background:rgba(255,230,250,.5);opacity:0}
+#flash.go{animation:fl .45s ease-out}
+@keyframes fl{from{opacity:.7}to{opacity:0}}
+
+/* ===== PRANK + QR SCREENS ===== */
+#s-prank h1{font-size:clamp(2.4rem,10vw,5rem);background:linear-gradient(100deg,#fff,var(--pink),var(--lavender));-webkit-background-clip:text;background-clip:text;color:transparent}
+#s-prank.active h1{animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-6deg);opacity:0}}
+#s-prank p{font-size:clamp(1.05rem,3.6vw,1.4rem);margin:16px 0 30px;color:#e6d8ff}
+#s-qr h1{font-size:clamp(1.9rem,7vw,3.2rem);color:var(--pink);text-shadow:0 0 24px rgba(255,143,203,.5)}
+#s-qr .sub{font-size:clamp(1rem,3.4vw,1.25rem);margin:10px 0 22px;color:var(--lavender)}
+.qr-card{background:#fff;padding:clamp(18px,4.5vw,30px);border-radius:26px;line-height:0;
+  box-shadow:0 0 0 6px rgba(201,167,255,.18),0 0 70px rgba(112,88,200,.75),0 0 140px rgba(255,143,203,.28);animation:float 5s ease-in-out infinite}
+.qr-card img{width:min(70vw,360px);height:auto;display:block;image-rendering:pixelated}
+#qrMissing{line-height:1.4;color:#7a1f4d;max-width:300px;font-size:.95rem;padding:10px}
+.thanks{margin-top:26px;font-family:var(--head);font-size:clamp(1.05rem,3.6vw,1.3rem)}
+.small{margin:6px 0 18px;font-size:.95rem;color:var(--lavender);opacity:.85}
+.fall{position:fixed;z-index:3;bottom:-30px;pointer-events:none;color:var(--pink);animation:up 6s linear forwards;text-shadow:0 0 10px rgba(255,143,203,.7)}
+@keyframes up{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+
+/* ===== CURSOR + CLICK EFFECTS ===== */
+#cursor{position:fixed;left:0;top:0;width:260px;height:260px;margin:-130px 0 0 -130px;z-index:1;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(circle,rgba(201,167,255,.2),transparent 65%)}
+.pop{position:fixed;z-index:40;pointer-events:none;animation:rise 1.6s ease-out forwards;text-shadow:0 0 12px rgba(255,143,203,.8)}
+@keyframes rise{from{opacity:1;transform:translate(-50%,-50%) scale(.5)}to{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-130px) scale(1.2)}}
+@media (max-width:480px){.giftwrap{transform:scale(.84);margin:0 0 20px}}
+@media (prefers-reduced-motion:reduce){.gift,.glow,.bow,.twinkle,.qr-card,.hint{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="sg" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#4a4058"/><stop offset=".6" stop-color="#1d1825"/><stop offset="1" stop-color="#0d0a12"/></radialGradient>
+</defs></svg>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="cursor"></div>
+
+<!-- SCREEN 1: GIFT -->
+<section class="screen active" id="s-gift"><div class="inner">
+  <p class="lead">Hey! Someone has a little surprise for you...</p>
+  <div class="giftwrap">
+    <div class="gift" id="gift" role="button" tabindex="0" aria-label="Open the gift">
+      <div class="glow"></div>
+      <div class="body"><div class="rib"></div></div>
+      <div class="mouth" id="mouth"></div>
+      <div class="lid"><div class="rib"></div>
+        <div class="bow"><i class="tail l"></i><i class="tail r"></i><i class="loop l"></i><i class="loop r"></i><i class="knot"></i></div>
+      </div>
+      <span class="twinkle" style="left:-26px;top:40px;animation-delay:0s">✦</span>
+      <span class="twinkle" style="right:-22px;top:90px;animation-delay:.7s;font-size:1.3rem">✦</span>
+      <span class="twinkle" style="left:8px;bottom:-14px;animation-delay:1.3s;font-size:.9rem">✦</span>
+      <span class="twinkle" style="right:10px;top:-24px;animation-delay:1.9s">✧</span>
+    </div>
+  </div>
+  <p class="hint" id="hint">Click the gift to open it! 🎁</p>
+</div></section>
+
+<!-- SCREEN 2: THE PUNCHLINE -->
+<section class="screen" id="s-prank"><div class="inner">
+  <h1>HAHAHA! GOT YOU! 🕷️</h1>
+  <p>Okay, okay... Don't be scared. Here's your REAL gift.</p>
+  <button class="btn" id="revealBtn">Reveal Your Real Gift 💜</button>
+  <div class="row"><button class="btn ghost" id="again1">Replay the Gagamba 🕷️</button></div>
+</div></section>
+
+<!-- SCREEN 3: QR CODE (uses your original qr-code.png) -->
+<section class="screen" id="s-qr"><div class="inner">
+  <h1>YOUR REAL GIFT IS HERE! 💗</h1>
+  <p class="sub">Scan this code to open something special.</p>
+  <div class="qr-card">
+    <img id="qrImg" src="qr-code.png" alt="QR code that opens your birthday flower website" width="360" height="360">
+    <p id="qrMissing" hidden>qr-code.png was not found. Put your QR image in the same folder as index.html and name it qr-code.png.</p>
+  </div>
+  <p class="thanks">Thank you for surviving my Gagamba for you HAHAHA! 🕷️</p>
+  <p class="small">Made with a little prank and lots of love.</p>
+  <a class="btn" id="openReal" href="https://achi-birthday.vercel.app/" target="_blank" rel="noopener noreferrer">Open Your Real Gift 💗</a>
+  <p class="small" style="margin-top:12px">On your phone? Just tap the button above.</p>
+  <div class="row" style="margin-top:0"><button class="btn ghost" id="again2">↻ Replay the whole prank</button></div>
+</div></section>
+
+<div id="spiders" aria-hidden="true"></div>
+<div id="flash"></div>
+
+<script>
+(() => {
+'use strict';
+/* =====================================================
+   SETUP
+   ===================================================== */
+const $ = s => document.querySelector(s);
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const screens = { gift: $('#s-gift'), prank: $('#s-prank'), qr: $('#s-qr') };
+const layer = $('#spiders'), gift = $('#gift');
+const ATTACK_MS = 4800;               // how long spiders roam before retreating
+let W = innerWidth, H = innerHeight, spiders = [], raf = 0, busy = false, startT = 0, retreatAt = 0, last = 0, heartTimer = 0, cx = 0, cy = 0;
+
+function show(name) {
+  Object.entries(screens).forEach(([k, el]) => el.classList.toggle('active', k === name));
+  clearInterval(heartTimer);
+  if (name === 'qr') heartTimer = setInterval(() => floatHeart(), 650);
+}
+function floatHeart() {
+  const h = document.createElement('span');
+  h.className = 'fall'; h.textContent = ['💗', '💜', '✨'][Math.floor(Math.random() * 3)];
+  h.style.left = rand(3, 95) + 'vw'; h.style.fontSize = rand(14, 28) + 'px';
+  h.addEventListener('animationend', () => h.remove()); document.body.appendChild(h);
+}
+function burst(x, y, n = 6) {
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span');
+    s.className = 'pop'; s.textContent = ['💗', '✨', '💜', '🌸'][Math.floor(Math.random() * 4)];
+    s.style.left = x + rand(-25, 25) + 'px'; s.style.top = y + rand(-15, 15) + 'px';
+    s.style.setProperty('--dx', rand(-60, 60) + 'px'); s.style.animationDelay = rand(0, .2) + 's';
+    s.addEventListener('animationend', () => s.remove()); document.body.appendChild(s);
+  }
+}
+
+/* =====================================================
+   SPIDER GRAPHIC — SVG with 8 animated legs (head points up)
+   ===================================================== */
+const SHOULDER_Y = [-8, -3, 2, 7];
+const KNEES = [[20,-24],[26,-15],[26,-2],[21,13]];
+const FEET  = [[36,-28],[43,-7],[45,12],[34,33]];
+function buildSpiderSVG() {
+  let legs = '';
+  for (const side of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const sx = side * 5, sy = SHOULDER_Y[i];
+    const d = `M${sx} ${sy} L${side*KNEES[i][0]} ${KNEES[i][1]} L${side*FEET[i][0]} ${FEET[i][1]}`;
+    const phase = (i + (side > 0 ? 1 : 0)) % 2 ? -1 : 0;     // alternate legs step in opposition
+    legs += `<g class="leg" style="--p:${phase};transform-origin:${sx}px ${sy}px">` +
+      `<path d="${d}" stroke="rgba(201,167,255,.4)" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${d}" stroke="#17131D" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  }
+  return `<svg viewBox="-50 -50 100 100">${legs}` +
+    `<ellipse cx="0" cy="11" rx="11.5" ry="15" fill="url(#sg)" stroke="rgba(201,167,255,.5)" stroke-width=".8"/>` +
+    `<ellipse cx="0" cy="14" rx="3" ry="5" fill="#FF8FCB" opacity=".5"/>` +
+    `<ellipse cx="0" cy="-9" rx="7.5" ry="8" fill="url(#sg)" stroke="rgba(201,167,255,.5)" stroke-width=".8"/>` +
+    `<circle cx="-2.8" cy="-13" r="1.3" fill="#fff" opacity=".9"/><circle cx="2.8" cy="-13" r="1.3" fill="#fff" opacity=".9"/>` +
+    `<circle cx="-1.2" cy="-15.5" r=".9" fill="#FF8FCB"/><circle cx="1.2" cy="-15.5" r=".9" fill="#FF8FCB"/></svg>`;
+}
+const SPIDER_SVG = buildSpiderSVG();
+
+/* =====================================================
+   SPIDER FACTORY — four behaviours: burst, edge, dropper, camera
+   ===================================================== */
+function makeSpider(kind, size, delay) {
+  const el = document.createElement('div');
+  el.className = 'spider'; el.style.width = el.style.height = size + 'px'; el.style.visibility = 'hidden';
+  el.innerHTML = `<div class="turn">${SPIDER_SVG}</div>`;
+  layer.appendChild(el);
+  const spd = rand(130, 330) * unit();
+  el.firstChild.style.setProperty('--dur', clamp(.55 - spd / 800, .12, .4) + 's');
+  const s = { kind, el, turn: el.firstChild, size, delay, spd, x: 0, y: 0, h: rand(0, 6.28), k: 1, op: 1, born: false, done: false, exit: false,
+              ph: rand(0, 6.28), wf: rand(1, 3), wa: rand(1.5, 3.5), df: rand(1.5, 4) };
+  spiders.push(s); return s;
+}
+const unit = () => clamp(Math.min(W, H) / 800, .55, 1.3);
+
+function spawnAll() {
+  const u = unit(), f = reduce ? .5 : 1;
+  for (let i = 0; i < 14 * f; i++) makeSpider('burst', rand(46, 86) * u, rand(0, .4));
+  for (let i = 0; i < 10 * f; i++) makeSpider('edge', rand(40, 80) * u, rand(.4, 3.2));
+  for (let i = 0; i < 8 * f; i++)  makeSpider('dropper', rand(38, 64) * u, rand(.4, 2.8));
+  for (let i = 0; i < 4 * f; i++)  makeSpider('camera', 90 * u, rand(.9, 3));
+}
+
+function birth(s) {
+  s.el.style.visibility = 'visible';
+  if (s.kind === 'burst') {
+    s.x0 = cx; s.y0 = cy; const ang = rand(0, 6.28), dist = rand(.18, .55) * Math.max(W, H) * (Math.random() < .3 ? 1.2 : 1);
+    s.tx = clamp(cx + Math.cos(ang) * dist, 30, W - 30); s.ty = clamp(cy + Math.sin(ang) * dist * .8, 30, H - 30);
+    s.jd = rand(.55, .95); s.h = Math.atan2(s.ty - cy, s.tx - cx); s.x = cx; s.y = cy;
+  } else if (s.kind === 'edge') {
+    const e = Math.floor(rand(0, 3)), m = s.size;      // left, right or bottom (never the top)
+    if (e === 0) { s.x = -m; s.y = rand(.2, .95) * H; } else if (e === 1) { s.x = W + m; s.y = rand(.2, .95) * H; } else { s.x = rand(.05, .95) * W; s.y = H + m; }
+    s.h = Math.atan2(rand(.2, .8) * H - s.y, rand(.2, .8) * W - s.x); s.inside = false;
+  } else if (s.kind === 'dropper') {
+    s.x = rand(.05, .95) * W; s.ty = rand(.2, .75) * H; s.h = Math.PI / 2;
+    s.thread = document.createElement('div'); s.thread.className = 'thread'; s.thread.style.left = s.x + 'px'; layer.appendChild(s.thread);
+  } else {
+    s.x = rand(.2, .8) * W; s.y = rand(.25, .75) * H; s.life = rand(1.5, 2.1); s.h = Math.atan2(H / 2 - s.y, W / 2 - s.x) + rand(-.6, .6);
+  }
+}
+
+function turnToward(h, target, rate) {
+  const d = ((target - h + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  return h + clamp(d, -rate, rate);
+}
+
+/* Free crawling: wander, stop-and-go dashes, stay on screen, then run for the nearest edge when retreating */
+function crawl(s, t, dt, ret) {
+  if (ret) {
+    if (!s.exit) {
+      s.exit = true; const d = [s.x, W - s.x, s.y, H - s.y], i = d.indexOf(Math.min(...d));
+      s.tgt = [[-250, s.y], [W + 250, s.y], [s.x, -250], [s.x, H + 250]][i];
+    }
+    s.h = turnToward(s.h, Math.atan2(s.tgt[1] - s.y, s.tgt[0] - s.x), 5 * dt);
+  } else {
+    s.h += Math.sin(s.ph + t * s.wf) * s.wa * dt;
+    const m = 50;
+    if (s.inside === false && s.x > m && s.x < W - m && s.y > m && s.y < H - m) s.inside = true;
+    if (s.inside !== false && (s.x < m || s.x > W - m || s.y < m || s.y > H - m)) s.h = turnToward(s.h, Math.atan2(H / 2 - s.y, W / 2 - s.x), 4 * dt);
+  }
+  const v = s.spd * (ret ? 2.3 : 1) * (1 + .9 * Math.max(0, Math.sin(t * s.df + s.ph)));
+  s.x += Math.cos(s.h) * v * dt; s.y += Math.sin(s.h) * v * dt;
+  if (ret && (s.x < -120 || s.x > W + 120 || s.y < -120 || s.y > H + 120)) s.done = true;
+}
+
+function step(s, age, dt, ret) {
+  if (s.kind === 'burst' && age < s.jd) {                 // leap out of the box in an arc, scaling toward the camera
+    const p = age / s.jd, e = 1 - Math.pow(1 - p, 3);
+    s.x = s.x0 + (s.tx - s.x0) * e; s.y = s.y0 + (s.ty - s.y0) * e - Math.sin(Math.PI * p) * 90 * unit();
+    s.k = 1 + Math.sin(Math.PI * p) * 1.1; return;
+  }
+  s.k = 1;
+  if (s.kind === 'burst' || s.kind === 'edge') crawl(s, age, dt, ret);
+  else if (s.kind === 'dropper') {                         // slide down a silk thread, bob, then climb back up
+    if (!ret) { const p = clamp(age / 1.4, 0, 1); s.y = -60 + (s.ty + 60) * (1 - Math.pow(1 - p, 3)) + (p >= 1 ? Math.sin(age * 2 + s.ph) * 10 : 0); }
+    else { s.y -= 750 * dt; if (s.y < -120) { s.done = true; s.thread.remove(); } }
+    s.thread.style.height = Math.max(0, s.y) + 'px';
+  } else {                                                 // jump at the "camera": grow large, then fade
+    const p = age / s.life; if (p >= 1) { s.done = true; s.el.style.visibility = 'hidden'; return; }
+    s.k = .5 + Math.pow(p, 1.6) * 3.8; s.op = p < .75 ? 1 : (1 - p) / .25;
+    s.x += Math.cos(s.h) * 70 * (1 + p * 2) * dt; s.y += Math.sin(s.h) * 70 * (1 + p * 2) * dt;
+  }
+}
+
+function draw(s) {
+  s.el.style.transform = `translate3d(${s.x - s.size / 2}px,${s.y - s.size / 2}px,0) scale(${s.k})`;
+  s.turn.style.transform = `rotate(${s.h * 57.2958 + 90}deg)`;
+  s.el.style.opacity = s.op;
+}
+
+/* =====================================================
+   MAIN ATTACK LOOP (one requestAnimationFrame for all spiders)
+   ===================================================== */
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const t = (now - startT) / 1000, ret = now >= retreatAt;
+  let alive = 0;
+  for (const s of spiders) {
+    if (s.done) continue; alive++;
+    const age = t - s.delay; if (age < 0) continue;
+    if (!s.born) { s.born = true; birth(s); }
+    step(s, age, dt, ret); draw(s);
+  }
+  if (!alive || now > retreatAt + 2600) return endAttack();
+  raf = requestAnimationFrame(tick);
+}
+function endAttack() {
+  layer.classList.add('fade');
+  setTimeout(() => { layer.innerHTML = ''; spiders = []; layer.classList.remove('fade'); show('prank'); busy = false; }, 550);
+}
+
+/* =====================================================
+   OPEN THE GIFT
+   ===================================================== */
+function openGift() {
+  if (busy) return; busy = true;
+  $('#hint').style.visibility = 'hidden';
+  gift.classList.add('shake');
+  setTimeout(() => {
+    gift.classList.remove('shake'); gift.classList.add('open');
+    const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');   // one soft flash
+    const r = $('#mouth').getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+    spawnAll();
+    startT = performance.now(); retreatAt = startT + ATTACK_MS; last = startT;
+    raf = requestAnimationFrame(tick);
+  }, 560);
+}
+gift.addEventListener('click', openGift);
+gift.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); } });
+
+/* =====================================================
+   BUTTONS + REPLAY
+   ===================================================== */
+function resetGift(autoOpen) {
+  cancelAnimationFrame(raf); layer.innerHTML = ''; layer.classList.remove('fade'); spiders = []; busy = false;
+  gift.classList.remove('open', 'shake'); $('#hint').style.visibility = 'visible';
+  show('gift'); if (autoOpen) setTimeout(openGift, 900);
+}
+$('#revealBtn').onclick = () => { show('qr'); burst(innerWidth / 2, innerHeight / 2, 10); };
+$('#again1').onclick = () => resetGift(true);
+$('#again2').onclick = () => resetGift(false);
+$('#qrImg').addEventListener('error', () => { $('#qrImg').hidden = true; $('#qrMissing').hidden = false; });
+addEventListener('pointerdown', e => { if (!e.target.closest('button,a') && !screens.gift.classList.contains('active')) burst(e.clientX, e.clientY, 5); });
+
+/* desktop cursor glow + sparkle trail */
+if (matchMedia('(pointer:fine)').matches && !reduce) {
+  const cur = $('#cursor'); let lastSpark = 0;
+  addEventListener('pointermove', e => {
+    cur.style.opacity = 1; cur.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
+    const n = performance.now(); if (n - lastSpark < 90) return; lastSpark = n;
+    const s = document.createElement('span'); s.className = 'pop'; s.textContent = '✦'; s.style.color = '#C9A7FF';
+    s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.style.fontSize = '12px'; s.style.setProperty('--dx', rand(-15, 15) + 'px');
+    s.style.animationDuration = '.9s'; s.addEventListener('animationend', () => s.remove()); document.body.appendChild(s);
+  });
+}
+
+/* =====================================================
+   BACKGROUND: twinkling stars + glowing particles (30 fps)
+   ===================================================== */
+const cv = $('#fx'), c = cv.getContext('2d'), TAU = Math.PI * 2;
+const stars = Array.from({ length: 130 }, () => ({ x: Math.random(), y: Math.random(), r: rand(.3, 1.4), ph: rand(0, TAU), sp: rand(.5, 2) }));
+const motes = Array.from({ length: 30 }, () => ({ x: Math.random(), y: Math.random(), r: rand(1.5, 4), ph: rand(0, TAU), sp: rand(.006, .02), c: ['255,180,215', '205,165,255', '255,215,140'][Math.floor(rand(0, 3))] }));
+let dpr = 1, lastBg = 0;
+function sizeCanvas() { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; }
+function bg(now) {
+  if (!reduce) requestAnimationFrame(bg);
+  if (!reduce && now - lastBg < 32) return; lastBg = now;
+  const t = now / 1000; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  for (const s of stars) { c.fillStyle = `rgba(255,240,255,${reduce ? .6 : .25 + .75 * (.5 + .5 * Math.sin(t * s.sp + s.ph))})`; c.beginPath(); c.arc(s.x * W, s.y * H, s.r, 0, TAU); c.fill(); }
+  for (const m of motes) {
+    if (!reduce) { m.y -= m.sp * .016; if (m.y < -.05) { m.y = 1.05; m.x = Math.random(); } }
+    const x = (m.x + Math.sin(t * .4 + m.ph) * .015) * W, y = m.y * H, a = .35 + .35 * Math.sin(t * 1.3 + m.ph);
+    const g = c.createRadialGradient(x, y, 0, x, y, m.r * 5); g.addColorStop(0, `rgba(${m.c},${a})`); g.addColorStop(1, `rgba(${m.c},0)`);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, m.r * 5, 0, TAU); c.fill();
+  }
+}
+addEventListener('resize', () => { sizeCanvas(); if (reduce) requestAnimationFrame(bg); });
+sizeCanvas(); requestAnimationFrame(bg);
+})();
+</script>
+</body>
+</html>
